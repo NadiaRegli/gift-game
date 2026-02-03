@@ -33,15 +33,14 @@ function loadSound(name, src, volume = 0.5) {
     a.preload = "auto";
     sounds[name] = a;
 }
-loadSound("flap", "assets/sounds/flap.mp3", 0.5);
+loadSound("flap", "assets/sounds/flap.mp3", 0.1);
 loadSound("kiss", "assets/sounds/kiss.mp3", 0.6);
 loadSound("click", "assets/sounds/click.mp3", 0.5);
-loadSound("fail", "assets/sounds/snore.mp3", 0.4);
 
 // ===================
 // CONFIG
 // ===================
-const TOTAL_PIPES_TO_WIN = 1;
+const TOTAL_PIPES_TO_WIN = 10;
 const pipeWidth = 140;
 const pipeGap = 220;
 const pipeSpeed = 5;
@@ -62,7 +61,7 @@ let youWiggleT = 0;
 let bgX = 0;
 let replayBtn = null;
 let kissTimer = 0;
-const GIFT_LINK = "https://google.com"; // <-- put your real link
+const GIFT_LINK = "https://blondestore.com.au/products/brisbane-ring-making-classes";
 let giftBtn = null; // will store button rect for hit-testing
 
 // ===================
@@ -154,9 +153,9 @@ function unlockAudio() {
 }
 
 function stopSound(sound) {
-  if (!sound) return;
-  sound.pause();
-  sound.currentTime = 0;
+    if (!sound) return;
+    sound.pause();
+    sound.currentTime = 0;
 }
 
 function jump() {
@@ -193,11 +192,6 @@ function handlePointer(clientX, clientY) {
                 sounds.click.currentTime = 0;
                 sounds.click.play().catch(() => {});
             }
-
-            // STOP fail sound
-            if (sounds?.fail) {
-                stopSound(sounds.fail);
-            }
             resetGame();
             return;
         }
@@ -212,10 +206,9 @@ function handlePointer(clientX, clientY) {
         ) {
             // optional: play click sound
             if (sounds?.click) {
-            sounds.click.currentTime = 0;
-            sounds.click.play().catch(() => {});
+                sounds.click.currentTime = 0;
+                sounds.click.play().catch(() => {});
             }
-
             // redirect
             window.location.href = GIFT_LINK;
             return;
@@ -631,98 +624,99 @@ function drawRoundedButtonRect(x, y, w, h, r) {
 function drawEndMessage() {
     ctx.globalAlpha = Math.min(1, kissTimer / 30);
     if (kissTimer > KISS_MESSAGE_DELAY) {
-    const titleFont = responsiveFont(24);
-    const subtitleFont = responsiveFont(20);
-    const titleY = Math.min(canvas.height * 0.24, canvas.height - titleFont * 3);
-    const subtitleY = titleY + titleFont + responsiveFont(8);
+        const titleFont = responsiveFont(24);
+        const subtitleFont = responsiveFont(20);
+        const titleY = Math.min(canvas.height * 0.24, canvas.height - titleFont * 3);
+        const subtitleY = titleY + titleFont + responsiveFont(8);
 
-    drawOutlinedText(
-        "Every path leads to us. 💖",
-        canvas.width / 2,
-        titleY,
-        {
-            font: `bold ${titleFont}px sans-serif`,
-            fill: "#ff4f9a",
-            stroke: "#000",
-            lineWidth: Math.max(4, Math.floor(titleFont / 5))
-        }
-    );
-    drawOutlinedText(
-        "Happy Valentine’s, my Chloebug.",
-        canvas.width / 2,
-        subtitleY,
-        {
-            font: `bold ${subtitleFont}px sans-serif`,
-            fill: "#ff4f9a",
-            stroke: "#000",
-            lineWidth: Math.max(3, Math.floor(subtitleFont / 5))
-        }
-    );
-    const giftY = Math.min(canvas.height * 0.36, canvas.height - 240);
-    drawGiftButton(canvas.width / 2, giftY);
-    drawReplayButton();
-    ctx.globalAlpha = 1;
-}
+        drawOutlinedText(
+            "Every path leads to us. 💖",
+            canvas.width / 2,
+            titleY,
+            {
+                font: `bold ${titleFont}px sans-serif`,
+                fill: "#ff4f9a",
+                stroke: "#000",
+                lineWidth: Math.max(4, Math.floor(titleFont / 5))
+            }
+        );
+        drawOutlinedText(
+            "Happy Valentine’s, my Chloebug.",
+            canvas.width / 2,
+            subtitleY,
+            {
+                font: `bold ${subtitleFont}px sans-serif`,
+                fill: "#ff4f9a",
+                stroke: "#000",
+                lineWidth: Math.max(3, Math.floor(subtitleFont / 5))
+            }
+        );
+        const giftY = Math.min(canvas.height * 0.36, canvas.height - 240);
+        drawGiftButton(canvas.width / 2, giftY);
+        drawReplayButton();
+        ctx.globalAlpha = 1;
+    }
 }
 
 function drawGiftButton(xCenter, yTop) {
-  const img = images.gift;
+    const img = images.gift;
 
-  // Responsive sizing
-  const maxW = canvas.width * 0.5;
-  const minW = Math.min(220, canvas.width * 0.7);
-  const w = Math.max(minW, Math.min(320, maxW));
-  const h = w * 0.75; // adjust if your gift image is wider/taller
+    // Use smaller screen dimension so desktop wide screens don't blow it up
+    const base = Math.min(canvas.width, canvas.height);
 
-  const x = xCenter - w / 2;
-  const y = yTop;
+    // Phone-first sizing:
+    // - allow it to be big on small screens
+    // - cap it smaller on large screens
+    const w = clamp(base * 0.38, 120, canvas.width < 700 ? 260 : 180);
+    const h = w * 0.75;
 
-  // store for click/tap detection
-  giftBtn = { x, y, w, h };
+    const x = xCenter - w / 2;
+    const y = yTop;
 
-  // fallback background if image not loaded yet
-  ctx.save();
-  ctx.fillStyle = "rgba(255,255,255,0.65)";
-  drawRoundedRectPath(x, y, w, h, 18);
-  ctx.fill();
+    giftBtn = { x, y, w, h };
 
-  // draw the image
-  if (img && img.complete && img.naturalWidth > 0) {
-    ctx.drawImage(img, x, y, w, h);
-  }
+    ctx.save();
+    ctx.fillStyle = "rgba(255,255,255,0.65)";
+    drawRoundedRectPath(x, y, w, h, 18);
+    ctx.fill();
 
-  // border
-  ctx.lineWidth = 4;
-  ctx.strokeStyle = "#000";
-  ctx.stroke();
+    if (img && img.complete && img.naturalWidth > 0) {
+        ctx.drawImage(img, x, y, w, h);
+    }
 
-  // "Open" label
-  drawOutlinedText("Open", xCenter, y + h - h * 0.12, {
-    font: `bold ${Math.max(18, Math.floor(canvas.height / 28))}px sans-serif`,
-    fill: "#fff",
-    stroke: "#000",
-    lineWidth: 5,
-    align: "center",
-  });
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = "#000";
+    ctx.stroke();
 
-  ctx.restore();
+    drawOutlinedText("Open", xCenter, y + h - h * 0.12, {
+        font: `bold ${Math.max(16, Math.floor(canvas.height / 32))}px sans-serif`,
+        fill: "#fff",
+        stroke: "#000",
+        lineWidth: 5,
+        align: "center",
+    });
+
+    ctx.restore();
+}
+
+function clamp(v, min, max) {
+    return Math.max(min, Math.min(max, v));
 }
 
 function drawRoundedRectPath(x, y, w, h, r) {
-  r = Math.min(r, w / 2, h / 2);
-  ctx.beginPath();
-  ctx.moveTo(x + r, y);
-  ctx.lineTo(x + w - r, y);
-  ctx.quadraticCurveTo(x + w, y, x + w, y + r);
-  ctx.lineTo(x + w, y + h - r);
-  ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
-  ctx.lineTo(x + r, y + h);
-  ctx.quadraticCurveTo(x, y + h, x, y + h - r);
-  ctx.lineTo(x, y + r);
-  ctx.quadraticCurveTo(x, y, x + r, y);
-  ctx.closePath();
+    r = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + w - r, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+    ctx.lineTo(x + w, y + h - r);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    ctx.lineTo(x + r, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+    ctx.lineTo(x, y + r);
+    ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.closePath();
 }
-
 
 // ===================
 // GAME STATE CHANGES
@@ -731,10 +725,6 @@ function endGame() {
     gameState = "gameover";
     stopPipeSpawner();
     replayBtn = null;
-    if (sounds.fail) {
-        sounds.fail.currentTime = 0;
-        sounds.fail.play();
-    }
 }
 
 function winGame() {
